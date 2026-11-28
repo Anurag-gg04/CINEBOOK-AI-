@@ -53,3 +53,14 @@ service-account*.json
 /performance/*.jmx.backup
 /backend/jmeter.log
 /jmeter.log
+
+# Generated files and local dependencies
+**/node_modules/
+**/target/
+**/dist/
+
+# Local environment secrets
+.env
+.env.*
+!.env.example
+!.env.production.example
