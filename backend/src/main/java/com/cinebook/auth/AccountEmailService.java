@@ -68,6 +68,30 @@ public class AccountEmailService {
         return send(user, "email verification", subject, text, html);
     }
 
+    public boolean sendPasswordReset(UserAccount user, String resetUrl) {
+        String name = safeName(user.getDisplayName());
+        String subject = "Reset your CineBook AI password";
+        String text = "Hi " + name + ",\n\nUse this one-time link to reset your CineBook AI password: " + resetUrl
+                + "\n\nThis link expires in 30 minutes. If you did not request a password reset, you can ignore this email."
+                + "\n\nCineBook AI Security";
+        String html = "<div style=\"margin:0;background:#090b12;padding:32px 12px;font-family:Arial,sans-serif;color:#f5f1e8\">"
+                + "<div style=\"max-width:560px;margin:0 auto;border:1px solid #34313a;border-radius:18px;overflow:hidden;background:#11141c\">"
+                + "<div style=\"padding:24px 26px;border-bottom:1px solid #302c33;background:#171a22\">"
+                + "<div style=\"font-size:11px;letter-spacing:2px;color:#dfba78;font-weight:bold\">CINEBOOK AI</div>"
+                + "<h1 style=\"font-size:27px;line-height:1.2;margin:18px 0 0;color:#fff9ef\">Reset your password</h1></div>"
+                + "<div style=\"padding:26px\"><p style=\"font-size:15px;line-height:1.7;margin:0 0 12px\">Hi " + escapeHtml(name)
+                + ", we received a request to reset your CineBook AI password.</p>"
+                + "<p style=\"font-size:13px;line-height:1.7;color:#c7c4cc;margin:0 0 24px\">This single-use link expires in 30 minutes.</p>"
+                + "<a href=\"" + escapeHtml(resetUrl) + "\" style=\"display:inline-block;padding:13px 20px;border-radius:9px;background:#d8b978;color:#17151a;text-decoration:none;font-weight:bold\">Reset password</a>"
+                + "<p style=\"font-size:12px;line-height:1.7;color:#c7c4cc;margin:24px 0 0;overflow-wrap:anywhere\">If the button does not work, copy this link into your browser:<br>"
+                + "<a style=\"color:#e4c989\" href=\"" + escapeHtml(resetUrl) + "\">" + escapeHtml(resetUrl) + "</a></p>"
+                + "<div style=\"margin-top:22px;padding:14px;border:1px solid #d6ae6d44;border-radius:10px;color:#d7d0c1;font-size:12px;line-height:1.7\">"
+                + "If you did not request this change, ignore this email. Your current password will remain unchanged.</div>"
+                + "<p style=\"font-size:11px;color:#898994;margin:22px 0 0\">Automated message from CineBook AI. Please do not reply.</p>"
+                + "</div></div></div>";
+        return send(user, "password reset", subject, text, html);
+    }
+
     public void sendSignInAlert(UserAccount user) {
         if (!loginAlertsEnabled) return;
         String when = ZonedDateTime.now(ZoneId.of("Asia/Kolkata")).format(SIGN_IN_TIME);

@@ -63,7 +63,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
                 .authorizeHttpRequests(auth -> {
                     auth.requestMatchers(
-                            "/api/auth/register", "/api/auth/login", "/api/auth/verify-email", "/api/auth/refresh", "/api/auth/logout",
+                            "/api/auth/register", "/api/auth/login", "/api/auth/verify-email", "/api/auth/password/forgot", "/api/auth/password/reset", "/api/auth/refresh", "/api/auth/logout",
                             "/api/auth/google/status", "/api/auth/oauth/exchange", "/api/ai/status",
                             "/api/payments/options", "/api/payments/razorpay/webhook", "/actuator/health/**",
                             "/oauth2/**", "/login/oauth2/**")

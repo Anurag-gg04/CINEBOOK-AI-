@@ -98,7 +98,7 @@ Google authentication uses a server-side authorization-code flow. Spring Securit
 
 ## Security and limitations
 
-The application is a student major-project codebase, not a security certification. Review `SECURITY.md` before any public launch. Current limitations include process-local authentication rate limits, no password-reset flow, incomplete partner mutation screens, limited admin operations, and unverified external provider integrations. Never use test simulator status as evidence of real money movement.
+The application is a student major-project codebase, not a security certification. Review `SECURITY.md` before any public launch. Current limitations include process-local authentication and password-reset rate limits, incomplete partner mutation screens, limited admin operations, and unverified external provider integrations. Password recovery is implemented in source but still requires the backend build, Flyway V7 application, and SMTP workflow verification recorded in `VERIFICATION_REPORT.md`. Never use test simulator status as evidence of real money movement.
 
 ## Validation
 
@@ -112,5 +112,5 @@ The actual automated/static checks run for this delivery are recorded in `VERIFI
 - Implement customer reviews, moderation and review intelligence.
 - Add historical recommendation profiles, demand forecasting, occupancy and revenue chart APIs.
 - Move rate limits and idempotency coordination to shared infrastructure where appropriate; add multi-instance session and event-processing tests.
-- Add password recovery, stronger approval for sensitive role changes, security scanning and immutable audit export.
+- Move account and password-reset throttling to shared infrastructure; add stronger approval for sensitive role changes, security scanning and immutable audit export.
 - Run browser E2E, accessibility, MySQL race, gateway sandbox and load tests before production use.

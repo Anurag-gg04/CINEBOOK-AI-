@@ -39,3 +39,9 @@
 .partner-show-card p { display: flex; align-items: center; gap: 8px; color: var(--muted, #9aa1ad); font-size: .88rem; }
 .gold-text { display: inline-block; margin-top: 10px; color: var(--gold, #d9b96e); }
 @media (max-width: 650px) { .audit-row { flex-direction: column; } .audit-row time { white-space: normal; } }
+
+.auth-forgot { margin: -12px 0 2px; text-align: right; font-size: 11px; }
+.auth-forgot a, .auth-toggle a { color: var(--gold, #d9b96e); text-decoration: none; }
+.auth-forgot a:hover, .auth-toggle a:hover { text-decoration: underline; }
+.recovery-result { display: flex; align-items: flex-start; gap: 9px; line-height: 1.65; }
+.recovery-result svg { flex-shrink: 0; margin-top: 2px; }

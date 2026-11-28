@@ -13,7 +13,7 @@ Set these variables in the backend runtime, not in Vercel's public frontend envi
 ```dotenv
 AI_API_KEY=your-provider-api-key
 AI_MODEL=gpt-4o-mini
-AI_BASE_URL=https://api.openai.com/v1
+AI_BASE_URL=https://api.openai.com
 AI_PROVIDER_NAME=OpenAI
 ```
 
@@ -25,3 +25,8 @@ The starter uses Spring AI's OpenAI chat model. `AI_API_KEY` is read from backen
 - The model prompt is a guardrail, not a formal guarantee against hallucinations. Validate every factual claim against backend data before relying on it. Current response cards show database entries, not model-invented records.
 - Historical recommendation models, sentiment analytics, demand forecasts and automatic seat selection are not implemented by this AI service in this release. Existing deterministic seat recommendations are separate from LLM functionality.
 - Provider cost, retention and privacy terms apply to prompts sent to the configured LLM. Do not transmit payment secrets or unnecessary personal information.
+
+
+### Spring AI 1.0.x endpoint composition
+
+Keep `AI_BASE_URL` at the provider host root (for OpenAI, `https://api.openai.com`). The configured `AI_COMPLETIONS_PATH` is `/v1/chat/completions`, so Spring AI composes the request URL as `https://api.openai.com/v1/chat/completions`. Do not include `/v1` in `AI_BASE_URL`, or the path can be duplicated. The default path is retained for OpenAI-compatible providers; change the base URL and completions path together when using a provider with a different API route.

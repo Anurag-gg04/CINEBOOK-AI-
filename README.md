@@ -1,13 +1,13 @@
 # CineBook AI
 
-A cinema-themed, modular-monolith movie ticket booking application using Java 21, Spring Boot 3, MySQL 8, optional Redis/RabbitMQ, and a vanilla HTML/CSS/JavaScript frontend. The interface includes separate customer, theatre-partner, administrator, and operations dashboards with a shared cinematic theme and role-specific layouts. The core booking journey uses the REST API and relational seat inventory; the development payment simulator does not move money.
+A cinema-themed, modular-monolith movie ticket booking application using Java 21, Spring Boot 3.4, Spring Security, Spring Data JPA, Spring AI, MySQL 8, optional Redis/RabbitMQ, and a React 18 + TypeScript + Vite frontend. The interface includes separate customer, theatre-partner, administrator, and operations dashboards with a shared cinematic theme and role-specific layouts. The core booking journey uses the REST API and relational seat inventory; the development payment simulator does not move money.
 
 > **Development / portfolio software, not production-certified.** Frontend checks and static repository verification are included; backend Maven tests, Docker image builds, and live payment flows still need to be run in an environment with Maven and Docker. See [`docs/VERIFICATION_REPORT.md`](docs/VERIFICATION_REPORT.md) for the current verification results and remaining gaps.
 
 ## Features implemented in this repository
 
 - Public movie catalog search, language/genre filters, detail pages, theatres, showtimes and per-show seat inventory.
-- Registration/login, BCrypt password hashing, a 12-character signup minimum with interactive strength feedback, short-lived JWT access tokens, rotating/revocable refresh tokens, IP/email sign-in throttling, role enforcement, optional SMTP welcome/sign-in alerts, and production email verification with single-use expiring tokens.
+- Registration/login, BCrypt password hashing, a 12-character signup minimum with interactive strength feedback, short-lived JWT access tokens, rotating/revocable HttpOnly refresh cookies, IP/email sign-in throttling, role enforcement, optional SMTP welcome/sign-in alerts, production email verification, and single-use 30-minute password-reset links that revoke outstanding refresh sessions.
 - Database-authoritative per-show seats, pessimistic row locking, temporary seat holds, scheduled expiration, quote/coupon calculation, idempotency keys, booking history/ticket, cancellation and development-only simulated refund.
 - Deterministic seat recommendation from actual inventory, with adjacent-seat, budget, row preference, aisle and accessible-seat preferences plus explanation strings.
 - Razorpay test-mode order creation, server-side checkout signature verification, webhook signature/event deduplication, refund request records and ambiguous-outcome messaging. Requires credentials and was not live-tested here.
@@ -80,7 +80,7 @@ cd frontend
 npm run dev
 ```
 
-The dependency-light Node static server serves the HTML/CSS/JavaScript frontend and proxies `/api` to `http://localhost:8080`. When the backend starts, Flyway creates the schema and the development seed creates movies, theatres, showtimes, accounts and coupons. If using an already populated DB, the seed runner exits when movie records already exist.
+The Vite development server compiles the React/TypeScript frontend and proxies API requests to `http://localhost:8080`. When the backend starts, Flyway creates the schema and the development seed creates movies, theatres, showtimes, accounts and coupons. If using an already populated DB, the seed runner exits when movie records already exist.
 
 If startup reports `Detected failed migration to version 1 (initial schema)`, see [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md). For a **disposable local database only**, `scripts/reset-local-cinebook-db.sql` recreates the database so Flyway can retry V1; this permanently deletes all data in `cinebook`. Do not run it on a database whose contents you need.
 
@@ -99,7 +99,7 @@ npm test
 npm run build
 ```
 
-The frontend has no runtime npm dependencies. Docker Compose checks: `docker compose config`, `docker compose up --build`, then verify `/actuator/health/readiness`.
+Install the frontend dependencies with `npm install` before running Vite or its production build. Docker Compose checks: `docker compose config`, `docker compose up --build`, then verify `/actuator/health/readiness`.
 
 ## Payment modes
 
@@ -108,6 +108,7 @@ The frontend has no runtime npm dependencies. Docker Compose checks: `docker com
 
 ## Architecture and contracts
 
+- Feature/verification checklist: [`docs/FINALIZATION_CHECKLIST.md`](docs/FINALIZATION_CHECKLIST.md).
 - API reference: [`docs/API_REFERENCE.md`](docs/API_REFERENCE.md) or Swagger UI.
 - Booking consistency: [`docs/BOOKING_CONSISTENCY.md`](docs/BOOKING_CONSISTENCY.md).
 - Payment and security: [`docs/PAYMENT_WORKFLOW.md`](docs/PAYMENT_WORKFLOW.md), [`docs/SECURITY.md`](docs/SECURITY.md).
@@ -117,9 +118,5 @@ The frontend has no runtime npm dependencies. Docker Compose checks: `docker com
 
 ## Important production-hardening gaps
 
-Before real public use, add migrations/backups/restore drills, proper distributed rate limiting, CSRF strategy if refresh-token storage changes to cookies, complete partner mutation workflows with ownership scoping, email deliverability monitoring/retry handling, durable monitoring/alerting, a payment reconciliation job, fraud/abuse controls, deployment TLS/HSTS, security and concurrency testing against real MySQL, and review data-retention/privacy/legal requirements. The refresh token is currently held in browser session storage: safer than persistent local storage for reducing persistence, but still accessible to active same-origin JavaScript; consider an HttpOnly Secure SameSite cookie architecture with CSRF defenses.
+Before real public use, add migrations/backups/restore drills, proper distributed rate limiting, stronger CSRF protection before any cross-site cookie deployment, complete partner mutation workflows with ownership scoping, email deliverability monitoring/retry handling, durable monitoring/alerting, a payment reconciliation job, fraud/abuse controls, deployment TLS/HSTS, security and concurrency testing against real MySQL, and review data-retention/privacy/legal requirements. The refresh token is delivered only in an HttpOnly cookie; the short-lived access token remains in browser session storage and is therefore accessible to active same-origin JavaScript. Keep the frontend/API same-origin, retain the browser Origin/Referer checks and SameSite cookie policy, and design a stronger CSRF strategy before adopting cross-site deployment.
 
-
-### If the browser still displays `customerRail is not defined`
-
-The corrected vanilla-JavaScript customer dashboard does not reference `customerRail`; that message usually means the browser is using an older frontend bundle or the server is running from a different extracted folder. Stop the old frontend terminal with `Ctrl+C`, open the current project folder in VS Code, run `cd frontend` followed by `npm run dev`, and reopen the local URL printed by the new terminal. The app uses a versioned JavaScript URL and no-cache headers to reduce stale-asset issues.

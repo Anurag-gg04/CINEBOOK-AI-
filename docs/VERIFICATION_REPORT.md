@@ -1,72 +1,78 @@
 # CineBook AI — verification report
 
-**Verification date:** 2026-11-17  
-**Scope:** React/Vite frontend source, Vercel proxy routes, preserved frontend regression coverage, repository/configuration invariants, and packaging hygiene.
+**Verification date:** 2026-11-29  
+**Source:** Uploaded `CINEBOOK(6).zip`, updated working copy in this delivery  
+**Scope:** Repository inspection, password-recovery implementation, Spring AI URL configuration, Node proxy/source tests, static repository checks and YAML parsing.
 
-## Results that passed in this environment
+## Checks executed in this environment
 
-| Check | Result | What it establishes |
+| Check | Actual result | What it establishes |
 |---|---:|---|
-| `cd frontend && npm run check` | Passed | Node syntax checks for the Vercel API and OAuth proxy handlers. |
-| `cd frontend && npm test` | Passed: 8/8 | Offline frontend source/config tests, including OAuth one-time callback replay protection, API proxy routing and raw webhook-body forwarding. |
-| `cd frontend-legacy && npm test` | Passed: 9/9 | Regression checks for the preserved original UI and its prior API interactions. |
-| `node --check` on legacy app/server and active proxy functions | Passed | The checked JavaScript files parse. |
-| TypeScript parser syntax pass | Passed: 18 files, 0 syntax diagnostics | TS/TSX source has no parser-level syntax errors; this does not perform module resolution or full type-checking. |
-| `python scripts/verify-repository.py` | Passed: 326 assertions, 0 failures | Required files and selected source/configuration/security invariants are present. It is a static repository check, not an application integration test. |
-| PyYAML parse of local/production Compose and Spring YAML | Passed: 4 files | The checked YAML documents are syntactically parseable. This is not `docker compose config`. |
+| `npm --prefix frontend test` | **Passed: 9/9** | Node tests for frontend route/API wiring, OAuth behavior, proxy routing and raw Razorpay webhook-body forwarding; includes a source-wiring check for password recovery. |
+| `npm --prefix frontend run check` | **Passed** | Node syntax checks for active Vercel proxy handlers. |
+| `npm --prefix frontend-legacy test` | **Passed: 9/9** | Regression checks for the archived compatibility frontend. |
+| TypeScript parser-only syntax check | **Passed: 18 files, 0 syntax diagnostics** | Source parses as TypeScript/TSX; no module resolution or semantic typechecking is included. |
+| `python scripts/verify-repository.py` | **Passed: 342 assertions, 0 failures** | Selected repository structure and source/configuration invariants. This is static validation, not a Java or TypeScript build. |
+| PyYAML parse | **Passed: 4/4** | Local/production Compose and Spring YAML files parse. This is not `docker compose config`. |
+| TypeScript full typecheck | **Not completed** | Required React/Vite dependencies are absent. Global `tsc` reports unresolved imports/types; this is an environment/dependency blocker, not a passing typecheck. |
+| React production build | **Not completed** | Required npm packages are absent. |
+| Maven clean verify | **Not run** | Maven is not installed in this environment. Four new password-reset JUnit tests are source-only until Maven runs them. |
+| Docker Compose config / image build | **Not run** | Docker and the Compose CLI are not installed. |
+| MySQL migration V7 / database tests | **Not run** | No disposable MySQL 8 service is available here. V7 was reviewed statically but not applied. |
+| SMTP password-reset delivery | **Not run** | Requires valid SMTP credentials and a reachable mail provider. |
+| Google OAuth / Razorpay sandbox / live AI provider | **Not run** | These require configured external credentials and reachable callbacks/services. |
+| Browser E2E / accessibility / JMeter | **Not run** | No browser test harness or live environment was available. No performance figures are claimed. |
 
-## Checks that could not be completed
+The npm registry was unreachable during dependency installation. Offline lockfile generation also failed because the package metadata was not cached. A new `package-lock.json` could therefore not be generated honestly; do not treat the missing lockfile as completed repository hygiene.
 
-- **React production build / full TypeScript typecheck:** not completed. `npm run build` stopped because the required React, Vite, TanStack Query, Lucide and type packages were not installed in this environment. An `npm install` attempt did not complete because the npm registry was not reachable in the allotted execution. The syntax-only transpile above does not certify TypeScript types or bundling.
-- **Backend Maven compilation and tests:** not run because Maven is not installed. JDK 21 is available, but that alone is insufficient to resolve Spring, JPA, Security, Spring AI and other dependencies. Run `cd backend && mvn clean verify` with Maven 3.9+ and JDK 21.
-- **Docker image builds / Compose interpolation:** not run because Docker and the Compose CLI are not installed. Run `docker compose config` and then `docker compose up --build` on a machine with Docker Desktop or Docker Engine.
-- **Database migrations and real MySQL concurrency:** not run. The migration files are present and YAML parses, but a real MySQL 8 migration and concurrent seat-hold test are still required.
-- **Live Google OAuth round-trip:** not run. Real Google Cloud OAuth client credentials, authorized domains, exact callback URI and a browser session on the target domain are required.
-- **Live Spring AI / SMTP / Razorpay / managed Redis / RabbitMQ:** not run. These need valid external credentials and reachable services. The development payment simulator is not a real money transfer.
-- **Full browser end-to-end and load testing:** not run. The JMeter plan is included, but no performance numbers are claimed.
+## Changes made in this delivery
 
-## Known scope gaps in this release
+- Added a forgot-password and reset-password API flow using cryptographically random, single-use tokens. Only SHA-256 hashes are persisted, tokens expire after 30 minutes, requests return a generic account-enumeration-resistant response, earlier tokens are invalidated, and successful password changes revoke all outstanding refresh tokens.
+- Added a V7 Flyway migration for `password_reset_tokens`; existing V1–V6 migration history was not edited.
+- Added a React password-recovery page and a login link to it.
+- Added four backend unit tests for reset-request persistence, generic response behavior, refresh-session revocation and expired-token rejection. They have **not** been run because Maven is unavailable.
+- Corrected Spring AI's OpenAI host root setting so the host `https://api.openai.com` plus `/v1/chat/completions` forms `https://api.openai.com/v1/chat/completions`.
+- Updated the API, security, testing and project documentation to describe the new flow and current verification limitations.
 
-This ZIP is a significant upgrade of the supplied application, not a complete implementation of every item in the original product brief. The following remain incomplete and should not be represented as delivered features:
+## Known product-scope gaps
 
-- The partner workspace is read-only (partner-owned showtimes); theatre registration, screen/seat-layout editing, showtime scheduling and partner revenue management UIs are not complete.
-- The admin workspace currently focuses on user-role management and audit events. It is not a full operations console for all customer, partner, theatre, payment, refund, coupon, movie and review workflows.
-- The AI feature is a live-catalogue discovery assistant. Predictive demand/revenue forecasting, AI review sentiment intelligence, AI-generated partner insights and LLM-based seat assignment are not implemented. Deterministic backend seat-recommendation functionality is separate.
-- Dedicated QR-code ticket presentation/verification, full waitlist promotion UI, and end-to-end notification-centre workflows have not been verified as a complete React customer journey.
-- Production-scale targets (one million accounts, 10,000 concurrent virtual users, sub-300 ms read p95 and sub-800 ms booking p95) have not been load-tested or demonstrated. In-memory authentication throttling also needs shared/distributed enforcement for multiple backend instances.
+This remains an in-progress portfolio application, not the complete product described in the master prompt. These items are not implemented or not verified as complete:
 
-## Required verification before a public launch
+- Partner onboarding/approval, theatre registration and editing, screen and configurable seat-layout management, showtime creation/editing/cancellation, inventory management and partner revenue reports.
+- Full administration for customer/partner management, theatre/screen/showtime management, coupons, payment/refund operations, review moderation, permission administration and comprehensive audit/security monitoring.
+- AI review sentiment analysis, historical occupancy analysis, demand forecasting and revenue forecasting. The existing AI feature is a live-catalogue discovery assistant; it is optional and relies on a configured provider.
+- Dedicated QR ticket generation/validation workflow and complete customer-side notification centre.
+- Complete MySQL 8 integration and concurrency verification, end-to-end customer journeys, live payment/refund sandbox coverage and production-scale load testing.
+- Distributed authentication/password-reset rate limiting and automated reconciliation of ambiguous payment/refund outcomes.
+- The active frontend dependency lockfile could not be created in this environment.
 
-1. Install Node.js 22 dependencies and run `npm run typecheck`, `npm test`, and `npm run build` from `frontend/`.
-2. Run `mvn clean verify` from `backend/` using JDK 21 and Maven 3.9+; resolve any compile or test failures before deployment.
-3. Validate both Compose files with Docker Compose and build both images.
-4. Apply Flyway migrations to a disposable MySQL 8 database, run all integration tests, and execute two-user seat contention tests.
-5. Complete the Google OIDC login/callback/logout/refresh flow on the real Vercel hostname using a non-production Google OAuth client.
-6. Test AI-provider missing-key, timeout, malformed-response and rate-limit behavior.
-7. Run Razorpay test-mode order, signature, duplicate webhook, cancellation and refund scenarios; verify exact webhook raw-body signature handling through the deployed Vercel proxy.
-8. Run browser E2E, accessibility, dependency/security scans, backups/restore drills and JMeter load tests. Publish only measured performance results.
-
-## Useful commands
+## Exact verification commands to run on a development machine
 
 ```powershell
-# React frontend
+# Frontend (Node.js 22+, npm 10+)
 cd frontend
 npm install
-npm run typecheck
+npm run check
 npm test
+npm run typecheck
 npm run build
 
-# Java backend
+# Backend (JDK 21, Maven 3.9+)
 cd ..\backend
 mvn clean verify
 
-# Local containers (repository root)
+# Compose validation/build (Docker Desktop / Docker Engine)
 cd ..
 docker compose config
-docker compose up --build -d
+docker compose build
 
-# Offline structural checks
-python scripts/verify-repository.py
+# Run the full local stack and verify readiness
+Copy-Item .env.example .env
+docker compose up --build -d
+docker compose ps
+Invoke-RestMethod http://localhost:8080/actuator/health/readiness
 ```
 
-**No claim of a bug-free build, zero runtime defects, live external integration, or production certification is made.** The passing checks above are exactly the checks executed in this environment; they do not replace the remaining verification steps.
+After the build and migration pass, configure SMTP and `APP_PUBLIC_URL` to test both reset-email delivery and one-time token consumption against a disposable MySQL 8 database. Then verify the partner/admin workflows, payment sandbox, QR validation, security tests and browser E2E before claiming the master prompt's acceptance criteria.
+
+**No claim of a bug-free build, full master-prompt completion, zero critical defects, live external integration, production certification, or successful application of V7 is made.**

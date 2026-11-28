@@ -9,6 +9,7 @@
 - Request throttling for login by IP and email, a broader per-IP login limit, and sign-up throttling (process-local limits).
 - Configurable SMTP welcome email and successful sign-in alerts, with bounded SMTP timeouts and secrets supplied through environment variables.
 - Production-profile email ownership verification with a cryptographically random single-use token, 30-minute expiry, SHA-256 token-hash storage, and rate-limited verification attempts.
+- Password recovery uses random single-use 30-minute tokens stored only as SHA-256 hashes, returns an account-enumeration-resistant response, invalidates earlier reset tokens, and revokes all outstanding refresh tokens after a successful password change.
 - Security response headers, a restrictive Content Security Policy for the frontend, configurable CORS origins, browser Origin/Referer checks on authentication mutations, and hidden Actuator health details.
 - OpenAPI/Swagger is not public by default; the `prod` profile disables it. The `prod` profile also disables development seed accounts and rejects known bundled JWT placeholder secrets.
 - Existing protections remain: role/ownership checks, input validation, correlation IDs, Razorpay signature validation, webhook deduplication, and audited admin role changes.
@@ -34,7 +35,7 @@ The refresh cookie defaults to SameSite=Lax and Path `/`. Production should set 
 ## Remaining production limitations
 
 - Login and sign-up throttling is in-memory per backend process. It resets on restart and is not distributed; use Redis-backed throttling or an edge/WAF rate limit for multi-instance deployments.
-- Email verification is included, but password reset/account recovery is not implemented. Add a single-use, expiring recovery flow with abuse limits before public launch.
+- Password-reset request throttling is process-local per backend instance, like the existing login/sign-up limits. Add Redis-backed or edge/WAF throttling and cleanup for expired token rows before multi-instance production use. The new reset workflow has not yet been compiled or exercised against a live MySQL/SMTP deployment in this verification environment.
 - For a multi-instance production deployment, move rate limits to shared storage, monitor authentication abuse, add request-size limits and dependency/secret scanning, and run threat modelling plus security tests against a real MySQL environment.
 - Partner schedule read endpoints are scoped to partner ownership, but full partner mutation endpoints are not implemented. Admin role changes are audited; high-risk production actions should use stronger approval and external immutable logs.
 - This is portfolio software, not a security certification. Review data retention, privacy/legal requirements, backups/restore drills, payment reconciliation, and incident response before serving real customers.

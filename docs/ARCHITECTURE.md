@@ -19,7 +19,7 @@ Browser (React / TypeScript)
 
 ## Main modules
 
-- `auth`: password registration/login, Google OIDC identity mapping, single-use OAuth exchange codes, JWT access tokens, HttpOnly refresh cookies, origin checks and token revocation.
+- `auth`: password registration/login/recovery, Google OIDC identity mapping, single-use OAuth exchange and reset tokens, JWT access tokens, HttpOnly refresh cookies, origin checks and token revocation.
 - `catalog`: movies, theatres, screens, seats, showtimes, inventory and search.
 - `booking`: seat-hold lifecycle, database row locking, coupon calculation, payment workflows, history, cancellation and deterministic seat recommendation.
 - `payment`: development simulator, Razorpay orders, payment signature verification, webhook deduplication and refund requests.

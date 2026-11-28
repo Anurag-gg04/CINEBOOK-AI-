@@ -21,6 +21,7 @@ import java.util.Map;
 @RequestMapping("/api/auth")
 public class AuthController {
     private final AuthService auth;
+    private final PasswordResetService passwordReset;
     private final EmailVerificationService emailVerification;
     private final OAuthLoginCodeService oauthCodes;
     private final GoogleOAuthConfiguration googleOAuth;
@@ -29,13 +30,14 @@ public class AuthController {
     private final String refreshCookieSameSite;
     private final Set<String> trustedBrowserOrigins;
 
-    public AuthController(AuthService auth, EmailVerificationService emailVerification,
+    public AuthController(AuthService auth, PasswordResetService passwordReset, EmailVerificationService emailVerification,
                           OAuthLoginCodeService oauthCodes, GoogleOAuthConfiguration googleOAuth,
                           @Value("${app.jwt.refresh-days:14}") long refreshDays,
                           @Value("${app.refresh-cookie.secure:false}") boolean refreshCookieSecure,
                           @Value("${app.refresh-cookie.same-site:Lax}") String refreshCookieSameSite,
                           @Value("${app.cors.allowed-origins:http://localhost:5173,http://127.0.0.1:5173}") String allowedOrigins) {
         this.auth = auth;
+        this.passwordReset = passwordReset;
         this.emailVerification = emailVerification;
         this.oauthCodes = oauthCodes;
         this.googleOAuth = googleOAuth;
@@ -69,6 +71,21 @@ public class AuthController {
         if (result.tokens() == null) return result;
         return new AuthDtos.RegisterResponse(writeRefreshCookie(result.tokens(), response), result.emailSent(),
                 result.verificationRequired(), result.message());
+    }
+
+    @PostMapping("/password/forgot")
+    public AuthDtos.PasswordResetResponse requestPasswordReset(
+            @Valid @RequestBody AuthDtos.PasswordResetRequest request, HttpServletRequest httpRequest) {
+        verifyBrowserOrigin(httpRequest);
+        return passwordReset.requestReset(request.email(), httpRequest.getRemoteAddr());
+    }
+
+    @PostMapping("/password/reset")
+    public ResponseEntity<Void> resetPassword(
+            @Valid @RequestBody AuthDtos.PasswordResetConfirmRequest request, HttpServletRequest httpRequest) {
+        verifyBrowserOrigin(httpRequest);
+        passwordReset.resetPassword(request.token(), request.password());
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/verify-email")

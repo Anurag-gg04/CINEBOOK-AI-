@@ -56,3 +56,15 @@ test('production email verification tokens are consumed once in the React applic
   assert.match(page, /\/auth\/verify-email/);
   assert.match(page, /if \(started\.current\) return/);
 });
+
+
+test('password recovery is wired from sign-in to the one-time reset API', () => {
+  const auth = read('src/pages/AuthPage.tsx');
+  const app = read('src/App.tsx');
+  const recovery = read('src/pages/PasswordResetPage.tsx');
+  assert.match(auth, /Forgot password\?/);
+  assert.match(app, /path=\"\/reset-password\"/);
+  assert.match(recovery, /\/auth\/password\/forgot/);
+  assert.match(recovery, /\/auth\/password\/reset/);
+  assert.match(recovery, /minLength=\{12\}/);
+});

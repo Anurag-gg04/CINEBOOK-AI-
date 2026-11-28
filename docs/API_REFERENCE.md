@@ -21,6 +21,8 @@ Before using the Postman collection request `Login seeded customer`, set its `de
 |---|---|---|
 | POST | `/auth/register` | Create CUSTOMER account; on successful signup sets refresh cookie. With required email verification, token issuance waits until verification. |
 | POST | `/auth/verify-email` | Consume single-use email verification token |
+| POST | `/auth/password/forgot` | Request a generic password-reset response; email is sent only for eligible accounts when SMTP is configured |
+| POST | `/auth/password/reset` | Consume a single-use reset token and replace the password; revokes outstanding refresh sessions |
 | POST | `/auth/login` | Verify credentials and set HttpOnly refresh cookie; response includes access token, not refresh token |
 | GET | `/auth/google/status` | Report whether backend Google credentials are configured |
 | GET | `/oauth2/authorization/google` | Start Google OIDC authorization-code flow (outside `/api`) |
@@ -31,7 +33,7 @@ Before using the Postman collection request `Login seeded customer`, set its `de
 | GET | `/auth/me` | Current account (bearer token required) |
 | PATCH | `/auth/me` | Update display profile (bearer token required) |
 
-For browser-originated registration/login/refresh/logout/Google-exchange requests, the `Origin` or `Referer` must match one of `CORS_ALLOWED_ORIGINS`. Refresh cookie is `HttpOnly`, SameSite configurable (default Lax), Path `/`, and Secure in production. Browser code must not read or store the refresh token.
+For browser-originated registration/login/refresh/logout/Google-exchange requests, the `Origin` or `Referer` must match one of `CORS_ALLOWED_ORIGINS`. Refresh cookie is `HttpOnly`, SameSite configurable (default Lax), Path `/`, and Secure in production. Browser code must not read or store the refresh token. Password-reset tokens are SHA-256 hashed in MySQL, expire after 30 minutes, and can be consumed only once. Set `APP_MAIL_ENABLED=true` and configure SMTP plus `APP_PUBLIC_URL` to receive reset links. Forgot-password responses intentionally do not disclose whether an email address belongs to an account.
 
 ## Holds and booking (bearer access token required)
 

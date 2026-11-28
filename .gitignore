@@ -45,3 +45,11 @@ service-account*.json
 # Local tooling / generated output
 .vscode/
 .idea/
+# Generated verification and load-test output
+/evaluation-*/
+/performance/baseline-report/
+/performance/baseline-results.jtl
+/performance/baseline-metrics.csv
+/performance/*.jmx.backup
+/backend/jmeter.log
+/jmeter.log

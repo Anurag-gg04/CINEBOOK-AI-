@@ -4,7 +4,7 @@
 
 - `frontend/` contains Node tests for React/Vite routes, Google and AI integration wiring, live catalogue/booking API calls, one-time OAuth callback replay protection, Vercel proxy path/method/header/query forwarding, and exact raw-body forwarding for signed webhooks. Run with `cd frontend && npm test`.
 - `frontend-legacy/` preserves the original static UI and has nine regression tests. It is retained as a compatibility/reference copy, not built or deployed by the active React application. Run with `cd frontend-legacy && npm test`.
-- `backend/` contains the existing Java unit and integration test sources for booking calculations, validation and seat contention. Run with JDK 21 and Maven 3.9+ using `cd backend && mvn clean verify`.
+- `backend/` contains Java unit and integration tests for booking calculations, validation, seat contention and password-reset service behavior. The new password-reset tests must be executed with Maven before treating the backend change as verified. Run with JDK 21 and Maven 3.9+ using `cd backend && mvn clean verify`.
 - `scripts/verify-repository.py` checks important source/configuration invariants without compiling the application.
 
 ## What these tests do not prove
